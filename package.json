@@ -1,45 +1,35 @@
 {
-  "name": "backend",
+  "name": "pdf-toolkit-api",
   "version": "1.0.0",
-  "main": "index.js",
+  "description": "PDF toolkit REST API (merge, split, reorder, annotate, redact, encrypt, convert to DOCX) with a small file-based version-control module and Socket.IO messaging.",
+  "main": "server.js",
   "scripts": {
-    "start": "nodemon server1.js",
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "start": "node server.js",
+    "dev": "nodemon server.js"
   },
-  "keywords": [],
-  "author": "",
+  "keywords": [
+    "pdf",
+    "express",
+    "rest-api",
+    "pdf-lib",
+    "socket.io"
+  ],
+  "author": "NAVEEN04MKUMAR",
   "license": "ISC",
-  "description": "",
+  "engines": {
+    "node": ">=18"
+  },
   "dependencies": {
-    "@google-cloud/storage": "^7.12.1",
-    "aws-sdk": "^2.1691.0",
-    "bcryptjs": "^2.4.3",
-    "body-parser": "^1.20.2",
     "cors": "^2.8.5",
-    "crypto": "^1.0.1",
     "docx": "^8.5.0",
-    "dropbox": "^10.34.0",
+    "dotenv": "^16.4.5",
     "express": "^4.19.2",
-    "express-fileupload": "^1.5.1",
-    "fs": "^0.0.1-security",
-    "gridfs-stream": "^1.1.1",
-    "jsonwebtoken": "^9.0.2",
-    "mammoth": "^1.8.0",
-    "multer": "^1.4.5-lts.1",
-    "node-fetch": "^2.7.0",
-    "nodemon": "^3.1.4",
-    "passport": "^0.7.0",
-    "passport-google-oauth20": "^2.0.0",
-    "passport-jwt": "^4.0.1",
-    "path": "^0.12.7",
-    "pdf-extraction": "^1.0.2",
-    "pdf-image": "^2.0.0",
+    "multer": "^2.5.0",
     "pdf-lib": "^1.17.1",
-    "pdf-parse": "^1.1.1",
-    "pdf2docx": "^0.0.0",
-    "pdfjs-dist": "^4.6.82",
-    "sharp": "^0.33.5",
-    "socket.io": "^4.7.5",
-    "stream": "^0.0.3"
+    "pdfjs-dist": "^4.10.38",
+    "socket.io": "^4.7.5"
+  },
+  "devDependencies": {
+    "nodemon": "^3.1.4"
   }
 }
