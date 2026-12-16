@@ -12,6 +12,65 @@ This is the backend for the React (Vite) PDF tools app in [PDF-Frontend](https:/
 
 The project helped me practise building a REST API: file uploads, binary file processing, input validation, error handling and safe file serving.
 
+## Quick start (clone and run)
+
+**Prerequisites:** [Node.js](https://nodejs.org/) 18 or newer (`engines` in `package.json`; tested with Node 24 / npm 11). No database is needed. A [Cloudinary](https://cloudinary.com/) account is optional.
+
+```bash
+git clone https://github.com/NAVEEN04MKUMAR/PDF-Backend.git
+cd PDF-Backend
+```
+
+Create the `.env` file (optional - every variable has a default):
+
+```bash
+cp .env.example .env          # macOS / Linux / Git Bash
+```
+
+```powershell
+Copy-Item .env.example .env   # Windows PowerShell
+```
+
+| Variable | Required? | Notes |
+| --- | --- | --- |
+| `PORT` | no | Defaults to `5002` |
+| `CLIENT_ORIGIN` | no | Defaults to `http://localhost:5173` (the Vite dev server of the frontend) |
+| `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET` | optional | From the Cloudinary dashboard; leave empty to keep generated files on the server |
+
+Install and start:
+
+```bash
+npm install
+npm start
+```
+
+The console prints `PDF toolkit API listening on http://localhost:5002`. Check it:
+
+```bash
+curl http://localhost:5002/api/health
+# {"status":"ok","storage":"local","uptime":...}
+curl -F "pdf=@a.pdf" -F "pdf=@b.pdf" http://localhost:5002/api/merge-pdf
+# {"message":"Merged 2 PDFs successfully.", ..., "downloadUrl":"http://localhost:5002/api/download/merged_....pdf"}
+```
+
+**Run it together with the frontend** ([PDF-Frontend](https://github.com/NAVEEN04MKUMAR/PDF-Frontend)):
+
+1. Start this backend first (`npm start`, port 5002).
+2. In a second terminal, clone PDF-Frontend, run `npm install`, copy its `.env.example` to `.env` (it contains `VITE_API_URL=http://localhost:5002`) and run `npm run dev`.
+3. Open `http://localhost:5173`. For example, the Repositories page calls `GET /api/get-repo` and shows "No repositories yet." on a fresh install.
+
+The backend's `CLIENT_ORIGIN` and the frontend's `VITE_API_URL` are what link the two; both defaults already match.
+
+**Troubleshooting**
+
+- `Error: listen EADDRINUSE: address already in use :::5002` - another process uses port 5002. Stop it or set `PORT` in `.env` (and update the frontend's `VITE_API_URL` to match).
+- The browser shows a CORS error - the frontend runs on an origin that is not in `CLIENT_ORIGIN` (for example Vite moved to port 5174 because 5173 was busy). Add that origin, comma-separated, and restart.
+- `Only PDF files are allowed.` - the file must have a `.pdf` extension and a PDF content type.
+- `413` responses - the file is larger than `MAX_UPLOAD_MB` (default 10).
+- `downloadUrl` points to the wrong host behind a proxy - set `PUBLIC_BASE_URL`.
+
+For full details see [Getting started](#getting-started).
+
 ## Features
 
 - **Merge** 2 to 10 PDFs into one document.
@@ -190,6 +249,25 @@ This repository does not include a `vercel.json`. `app.js` exports the Express a
 - Preventing server-side request forgery: a URL parameter is only fetched when it points to an allowed host.
 - Common security problems and how to fix them: command injection from `exec` with user input, path traversal through file names, unsafe upload names, and prototype pollution through object keys.
 - Real-time communication with Socket.IO.
+
+## Optimization ideas
+
+**Performance**
+- `POST /splitpdf` saves or uploads one page at a time in a `for` loop; with Cloudinary enabled the uploads could run in parallel with a small concurrency limit (for example 3-4 at once).
+- Every tool reads the whole upload into memory and runs pdf-lib / pdf.js on the main thread, so one large PDF blocks other requests and Socket.IO. Moving that work to a worker pool (for example `piscina`) would keep the server responsive.
+- Serve `GET /api/download/:filename` with `Cache-Control` headers, since generated file names are unique and never change.
+
+**Security**
+- Add `helmet` for standard security headers and `express-rate-limit` on the upload routes, because every tool is unauthenticated and does CPU-heavy work.
+- Cap the page count per request: splitting a very large PDF writes one output file per page.
+
+**Code quality**
+- Add Supertest tests that post small generated PDFs (like the `a.pdf` / `b.pdf` merge above) to each route, plus ESLint and Prettier.
+- Validate request bodies (`order`, `redactionitems`, coordinates) with one shared schema library such as zod or joi instead of hand-written checks.
+
+**DevOps**
+- A GitHub Actions workflow running `npm ci`, lint and the tests on every push.
+- A `Dockerfile` (the `storage/` folder as a volume) so the API, including Socket.IO, can run on Render or Railway with a persistent process.
 
 ## Possible improvements
 
