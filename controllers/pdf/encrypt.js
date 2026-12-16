@@ -1,7 +1,7 @@
 const fs = require('fs');
 const crypto = require('crypto');
 const { requireFile } = require('../../utils/validate');
-const { saveOutput, downloadUrl } = require('../../utils/storage');
+const { storeOutput } = require('../../utils/storage');
 
 const ALGORITHM = 'aes-256-cbc';
 
@@ -11,7 +11,7 @@ const ALGORITHM = 'aes-256-cbc';
  *
  * The key is NOT stored on the server: it is returned once in the response and the
  * client is responsible for keeping it. The output is an encrypted binary (.pdf.enc),
- * not a password-protected PDF. It can be decrypted with, for example:
+ * not a password-protected PDF. Decrypt it with POST /api/decrypt-pdf or, for example:
  *   openssl enc -d -aes-256-cbc -K <keyHex> -iv <ivHex> -in file.pdf.enc -out file.pdf
  */
 const encrypt = async (req, res) => {
@@ -23,15 +23,14 @@ const encrypt = async (req, res) => {
   const plain = await fs.promises.readFile(file.path);
   const encrypted = Buffer.concat([cipher.update(plain), cipher.final()]);
 
-  const filename = await saveOutput(encrypted, 'encrypted', '.pdf.enc');
+  const output = await storeOutput(req, encrypted, 'encrypted', '.pdf.enc');
   res.status(200).json({
     message: 'PDF encrypted successfully. Store the key and IV - they are not kept on the server.',
-    filename,
-    downloadUrl: downloadUrl(req, filename),
+    ...output,
     algorithm: ALGORITHM,
     keyHex: key.toString('hex'),
     ivHex: iv.toString('hex'),
   });
 };
 
-module.exports = { encrypt };
+module.exports = { encrypt, ALGORITHM };

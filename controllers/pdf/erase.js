@@ -1,7 +1,7 @@
 const { rgb } = require('pdf-lib');
 const { loadPdf } = require('../../utils/pdf');
 const { requireFile, optionalNumber } = require('../../utils/validate');
-const { saveOutput, downloadUrl } = require('../../utils/storage');
+const { storeOutput } = require('../../utils/storage');
 
 /**
  * POST /api/erase-pdf
@@ -18,11 +18,10 @@ const erase = async (req, res) => {
   const pdfDoc = await loadPdf(file.path);
   pdfDoc.getPages().pop().drawRectangle({ x, y, width, height, color: rgb(1, 1, 1) });
 
-  const filename = await saveOutput(await pdfDoc.save(), 'erased');
+  const output = await storeOutput(req, await pdfDoc.save(), 'erased');
   res.status(200).json({
     message: 'Area erased successfully.',
-    filename,
-    downloadUrl: downloadUrl(req, filename),
+    ...output,
   });
 };
 

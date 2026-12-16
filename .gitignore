@@ -30,3 +30,11 @@ npm-debug.log*
 .idea/
 .DS_Store
 Thumbs.db
+
+# Deployment / workspace files and stray outputs
+.vercel/
+*.code-workspace
+.env.txt
+output.pdf
+localFilePath
+extracteddata.json

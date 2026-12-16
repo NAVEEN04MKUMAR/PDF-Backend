@@ -7,7 +7,11 @@ const config = require('./config');
  */
 function initWebSocket(server) {
   const io = new Server(server, {
-    cors: { origin: config.corsOrigins, methods: ['GET', 'POST'], credentials: true },
+    cors: {
+      origin: config.corsOrigins.includes('*') ? true : config.corsOrigins,
+      methods: ['GET', 'POST'],
+      credentials: true,
+    },
   });
 
   const currentEditorContent = 'This is the initial paragraph text.';

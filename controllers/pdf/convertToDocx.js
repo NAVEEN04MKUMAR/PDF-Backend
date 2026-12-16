@@ -3,7 +3,7 @@ const { Document, Packer, Paragraph, TextRun } = require('docx');
 const HttpError = require('../../utils/httpError');
 const { extractText } = require('../../utils/pdfText');
 const { requireFile } = require('../../utils/validate');
-const { saveOutput, downloadUrl } = require('../../utils/storage');
+const { storeOutput } = require('../../utils/storage');
 
 /** Splits extracted PDF text into lines, collapsing extra whitespace inside each line. */
 function textToLines(text) {
@@ -31,12 +31,11 @@ const convertToDocx = async (req, res) => {
     sections: [{ children: lines.map((line) => new Paragraph({ children: [new TextRun(line)] })) }],
   });
 
-  const filename = await saveOutput(await Packer.toBuffer(doc), 'converted', '.docx');
+  const output = await storeOutput(req, await Packer.toBuffer(doc), 'converted', '.docx');
   res.status(200).json({
     message: 'PDF converted to DOCX successfully.',
     paragraphs: lines.length,
-    filename,
-    downloadUrl: downloadUrl(req, filename),
+    ...output,
   });
 };
 

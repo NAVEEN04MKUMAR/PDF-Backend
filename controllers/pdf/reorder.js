@@ -2,7 +2,7 @@ const { PDFDocument } = require('pdf-lib');
 const HttpError = require('../../utils/httpError');
 const { loadPdf } = require('../../utils/pdf');
 const { requireFile, parseJsonArray } = require('../../utils/validate');
-const { saveOutput, downloadUrl } = require('../../utils/storage');
+const { storeOutput } = require('../../utils/storage');
 
 /**
  * POST /api/reorder-pdf
@@ -25,11 +25,10 @@ const reorder = async (req, res) => {
   const pages = await reordered.copyPages(source, order);
   pages.forEach((page) => reordered.addPage(page));
 
-  const filename = await saveOutput(await reordered.save(), 'reordered');
+  const output = await storeOutput(req, await reordered.save(), 'reordered');
   res.status(200).json({
     message: 'PDF reordered successfully.',
-    filename,
-    downloadUrl: downloadUrl(req, filename),
+    ...output,
   });
 };
 

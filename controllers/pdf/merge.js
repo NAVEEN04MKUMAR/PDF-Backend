@@ -1,7 +1,7 @@
 const { PDFDocument } = require('pdf-lib');
 const HttpError = require('../../utils/httpError');
 const { loadPdf } = require('../../utils/pdf');
-const { saveOutput, downloadUrl } = require('../../utils/storage');
+const { storeOutput } = require('../../utils/storage');
 
 /**
  * POST /api/merge-pdf
@@ -20,13 +20,11 @@ const merge = async (req, res) => {
     pages.forEach((page) => merged.addPage(page));
   }
 
-  const filename = await saveOutput(await merged.save(), 'merged');
-  const url = downloadUrl(req, filename);
+  const output = await storeOutput(req, await merged.save(), 'merged');
   res.status(200).json({
     message: `Merged ${files.length} PDFs successfully.`,
-    filename,
-    downloadUrl: url,
-    mergedpdfurl: url, // kept for older clients
+    ...output,
+    mergedpdfurl: output.downloadUrl, // kept for older clients
   });
 };
 

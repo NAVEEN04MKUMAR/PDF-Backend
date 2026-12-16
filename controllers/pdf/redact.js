@@ -3,7 +3,7 @@ const HttpError = require('../../utils/httpError');
 const { textToPdf } = require('../../utils/pdf');
 const { extractText } = require('../../utils/pdfText');
 const { requireFile, parseJsonArray } = require('../../utils/validate');
-const { saveOutput, downloadUrl } = require('../../utils/storage');
+const { storeOutput } = require('../../utils/storage');
 
 const escapeRegExp = (value) => value.replace(/[-/\\^$*+?.()|[\]{}]/g, '\\$&');
 
@@ -39,12 +39,11 @@ const redact = async (req, res) => {
   const { redacted, count } = redactText(text, terms);
   const pdfDoc = await textToPdf(redacted);
 
-  const filename = await saveOutput(await pdfDoc.save(), 'redacted');
+  const output = await storeOutput(req, await pdfDoc.save(), 'redacted');
   res.status(200).json({
     message: `Redacted ${count} occurrence(s).`,
     redactions: count,
-    filename,
-    downloadUrl: downloadUrl(req, filename),
+    ...output,
   });
 };
 

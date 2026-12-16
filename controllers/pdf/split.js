@@ -1,7 +1,7 @@
 const { PDFDocument } = require('pdf-lib');
 const { loadPdf } = require('../../utils/pdf');
 const { requireFile } = require('../../utils/validate');
-const { saveOutput, downloadUrl } = require('../../utils/storage');
+const { storeOutput } = require('../../utils/storage');
 
 /** POST /api/splitpdf - splits a PDF into one file per page. */
 const split = async (req, res) => {
@@ -13,8 +13,8 @@ const split = async (req, res) => {
     const pagePdf = await PDFDocument.create();
     const [page] = await pagePdf.copyPages(source, [i]);
     pagePdf.addPage(page);
-    const filename = await saveOutput(await pagePdf.save(), `page-${i + 1}`);
-    files.push({ page: i + 1, filename, downloadUrl: downloadUrl(req, filename) });
+    const output = await storeOutput(req, await pagePdf.save(), `page-${i + 1}`);
+    files.push({ page: i + 1, ...output });
   }
 
   res.status(200).json({ message: `PDF split into ${files.length} file(s).`, files });

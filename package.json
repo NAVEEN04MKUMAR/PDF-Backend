@@ -1,7 +1,7 @@
 {
   "name": "pdf-toolkit-api",
   "version": "1.0.0",
-  "description": "PDF toolkit REST API (merge, split, reorder, annotate, redact, encrypt, convert to DOCX) with a small file-based version-control module and Socket.IO messaging.",
+  "description": "PDF toolkit REST API (merge, split, reorder, annotate, redact, encrypt/decrypt, convert to DOCX) with optional Cloudinary storage, a small file-based version-control module and Socket.IO messaging.",
   "main": "server.js",
   "scripts": {
     "start": "node server.js",
@@ -20,6 +20,7 @@
     "node": ">=18"
   },
   "dependencies": {
+    "cloudinary": "^2.12.0",
     "cors": "^2.8.5",
     "docx": "^8.5.0",
     "dotenv": "^16.4.5",

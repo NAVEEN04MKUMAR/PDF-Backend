@@ -1,7 +1,7 @@
 const { rgb, StandardFonts } = require('pdf-lib');
 const { loadPdf, toWinAnsi } = require('../../utils/pdf');
 const { requireFile, requireText, optionalNumber } = require('../../utils/validate');
-const { saveOutput, downloadUrl } = require('../../utils/storage');
+const { storeOutput } = require('../../utils/storage');
 
 /**
  * POST /api/annotation-text-pdf
@@ -21,11 +21,10 @@ const annotateText = async (req, res) => {
 
   lastPage.drawText(text, { x, y, size: fontSize, font, color: rgb(0, 0, 0) });
 
-  const filename = await saveOutput(await pdfDoc.save(), 'annotated');
+  const output = await storeOutput(req, await pdfDoc.save(), 'annotated');
   res.status(200).json({
     message: 'Annotation added successfully.',
-    filename,
-    downloadUrl: downloadUrl(req, filename),
+    ...output,
   });
 };
 

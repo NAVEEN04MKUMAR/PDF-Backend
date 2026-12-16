@@ -1,7 +1,7 @@
 const { rgb, StandardFonts } = require('pdf-lib');
 const { loadPdf, toWinAnsi } = require('../../utils/pdf');
 const { requireFile, requireText, optionalNumber } = require('../../utils/validate');
-const { saveOutput, downloadUrl } = require('../../utils/storage');
+const { storeOutput } = require('../../utils/storage');
 
 /**
  * POST /api/rewrite-pdf
@@ -26,11 +26,10 @@ const rewrite = async (req, res) => {
   lastPage.drawRectangle({ x, y: y - 3, width, height, color: rgb(1, 1, 1) });
   lastPage.drawText(text, { x, y, size: fontSize, font, color: rgb(0, 0, 0) });
 
-  const filename = await saveOutput(await pdfDoc.save(), 'rewritten');
+  const output = await storeOutput(req, await pdfDoc.save(), 'rewritten');
   res.status(200).json({
     message: 'PDF rewritten successfully.',
-    filename,
-    downloadUrl: downloadUrl(req, filename),
+    ...output,
   });
 };
 
